@@ -1,6 +1,6 @@
 [ENGLISH](README.en.md) · [AMHARIC](README.am.md) · [ARABIC](README.ar.md) · [AZERBAIJANI](README.az.md) · [BENGALI](README.bn.md) · [BURMESE](README.my.md) · [CHINESE](README.zh.md) · [DARI](README.prs.md) · [FRENCH](README.fr.md) · [GERMAN](README.de.md) · [HAUSA](README.ha.md) · [HINDI](README.hi.md) · [INDONESIAN](README.id.md) · [ITALIAN](README.it.md) · [JAPANESE](README.ja.md) · [KAZAKH](README.kk.md) · [KOREAN](README.ko.md) · [MARATHI](README.mr.md) · [PASHTO](README.ps.md) · [PERSIAN](README.fa.md) · [POLISH](README.pl.md) · [PORTUGUESE](README.pt.md) · [PUNJABI](README.pa.md) · [RUSSIAN](README.ru.md) · [SPANISH](README.es.md) · [TAMIL](README.ta.md) · [TELUGU](README.te.md) · [THAI](README.th.md) · [TIGRINYA](README.ti.md) · [TURKISH](README.tr.md) · [UKRAINIAN](README.uk.md) · [URDU](README.ur.md) · [UZBEK](README.uz.md) · [VIETNAMESE](README.vi.md)
 
-**[Download (latest)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)**
+**[Published Android APK](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/download/v1.2.51-speed/AutoConnector-1.2.51-speed.apk)** · [Releases](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases) · [Latest CI APK](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)
 
 # AutoConnector for Telegram
 
@@ -12,7 +12,7 @@ Platforms: Android, Windows, Linux, MacBook.
 
 The Android version works on its own, while on Windows you need to enable a proxying engine — "SPLIT..." or "COALESCING.." — in the settings, or via the button to the right of the words "Telegram connected" and the large gray/green circle. Or pick the one that works best for you personally, since blocking differs everywhere. The "COALESCING.." modes are a last resort — Telegram will start working, but sending/displaying media content in chats will break.
 
-I recommend disabling a firewall like COMODO if you use one: it puts the app into a sandbox, and its firewall ruins outgoing connections to MTProto proxies. Or run the app in a virtual machine — there the TCP stack changes completely, and AutoConnector's behavior will be different.
+If a firewall or sandbox interferes with connectivity, inspect its logs and consult its documentation. Keep antivirus and firewall protection enabled; investigate alerts before trusting a download. Network behavior can also differ in a virtual machine.
 
 Also, help Telegram switch between ports 55001 and 55002 by hand (in the proxy settings) to reach a working proxy faster and get the "Connected" label inside Telegram.
 
@@ -73,7 +73,7 @@ Also, help Telegram switch between ports 55001 and 55002 by hand (in the proxy s
 
 3. If nothing works, then temporarily enable a VPN for a day and test AutoConnector + Telegram during that day (connect Telegram through AutoConnector, specifying proxies on ports 55001 and 55002). Inside the program, tick the "When VPN is on -> proxy to MTProto" checkbox. See whether AutoConnector started working. If yes, then the conclusion is obvious — AutoConnector successfully finds proxies and successfully relays Telegram's traffic there, but if you turn the VPN off, the blocking system in your country blocks all outgoing connections too harshly. In that case you'll have to spend half an hour cycling through the tools in AutoConnector to pick a working one that can get past the blocks. The program can't yet automatically cycle through all the options (there's only the auto-rotation of anti-DPI tricks). After the experiment, turn off the VPN and return the "When VPN is on, proxy to MTProto" checkbox to the "Proxy directly" state.
 
-4. An alternative to point (3). Install a virtual machine on your Windows/Linux host. Run Telegram + AutoConnector inside it. Did it start working perfectly even without a VPN? That means your host is ruining your connections, not the blocking system in your country! Causes: firewalls, antiviruses, leftovers from a VPN. If the antivirus puts AutoConnector into a sandbox, or the firewall blocks AutoConnector's unusual anti-DPI tricks, then you'll have to run AutoConnector on the host bypassing the antivirus and firewall (exceptions). Or turn them off entirely for a while and reboot the computer. Yes, funny as it is to advise, reboot the computer, because VPN programs often glitch and can leave a TUN device on the host in a half-alive state. After the reboot, don't start the VPN — test AutoConnector first.
+4. If connectivity differs in a virtual machine, investigate host network settings, VPN remnants and firewall logs. A different result is a diagnostic clue, not proof of the cause. Keep security protections enabled. Restart the computer and test again; if the issue persists, report the relevant non-sensitive diagnostic information.
 
   5. Try bypassing the blocks. Look for the enable button in the settings or on the main screen (look for the button to the right of the large gray/green circle). You'll have to spend ~15 minutes. They consist of 3 groups:
 	  - Proxying engine. Try any Coalescing* mode. It will most likely work right away. But images/videos won't load in Telegram with it (this isn't a bug, but a feature/trade-off). Next, try the Split* modes; if it works — images load. Or set it back to "off".
@@ -97,14 +97,16 @@ Also, help Telegram switch between ports 55001 and 55002 by hand (in the proxy s
 
 ## 📥 Download
 
-All builds are on the releases page: **[GitHub Releases (latest)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)**
+**[Download Android v1.2.51-speed](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/download/v1.2.51-speed/AutoConnector-1.2.51-speed.apk)** · [Release notes](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/tag/v1.2.51-speed)
+
+The published releases currently contain Android APKs. The table below describes documented platform packages; desktop installers may not be available in the current release list.
 
 | OS | File | Run |
 |----|------|--------|
 | **Android** | `AutoConnector_for_Telegram.apk` | install the APK (outside Google Play — allow install from source) |
 | **Windows** 10/11 x64 | `AutoConnector-for-Telegram-windows-x64.zip` | extract → run `AutoConnector\AutoConnector.exe` |
 | **Linux** x64 | `AutoConnector-for-Telegram-linux-x64.tar.gz` | extract → `./AutoConnector/bin/AutoConnector` |
-| **macOS** 11+ (Apple Silicon) | `AutoConnector-for-Telegram-macos.tar.gz` | extract → double-click `AutoConnector.app` (if blocked — `xattr -dr com.apple.quarantine AutoConnector.app`) |
+| **macOS** 11+ (Apple Silicon) | `AutoConnector-for-Telegram-macos.tar.gz` | extract → double-click `AutoConnector.app` (if macOS displays a security warning, investigate it before proceeding) |
 
 ### 🔐 Authenticity (release 1.1.0)
 
