@@ -1,6 +1,6 @@
 [ENGLISH](README.en.md) · [AMHARIC](README.am.md) · [ARABIC](README.ar.md) · [AZERBAIJANI](README.az.md) · [BENGALI](README.bn.md) · [BURMESE](README.my.md) · [CHINESE](README.zh.md) · [DARI](README.prs.md) · [FRENCH](README.fr.md) · [GERMAN](README.de.md) · [HAUSA](README.ha.md) · [HINDI](README.hi.md) · [INDONESIAN](README.id.md) · [ITALIAN](README.it.md) · [JAPANESE](README.ja.md) · [KAZAKH](README.kk.md) · [KOREAN](README.ko.md) · [MARATHI](README.mr.md) · [PASHTO](README.ps.md) · [PERSIAN](README.fa.md) · [POLISH](README.pl.md) · [PORTUGUESE](README.pt.md) · [PUNJABI](README.pa.md) · [RUSSIAN](README.ru.md) · [SPANISH](README.es.md) · [TAMIL](README.ta.md) · [TELUGU](README.te.md) · [THAI](README.th.md) · [TIGRINYA](README.ti.md) · [TURKISH](README.tr.md) · [UKRAINIAN](README.uk.md) · [URDU](README.ur.md) · [UZBEK](README.uz.md) · [VIETNAMESE](README.vi.md)
 
-**[Download (latest)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)**
+**[دانلود APK منتشرشده](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/download/v1.2.51-speed/AutoConnector-1.2.51-speed.apk)** · [نسخه‌ها](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases) · [آخرین بیلد CI](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)
 
 # AutoConnector for Telegram
 
@@ -12,7 +12,7 @@ AutoConnector for Telegram — این برنامه خودش پراکسی‌ها�
 
 نسخه‌ی Android خودبه‌خود کار می‌کند، اما در Windows باید موتور پراکسی‌سازی «SPLIT...» یا «COALESCING..» را فعال کنید — در تنظیمات یا با دکمه‌ای که سمت راست عبارت «Telegram متصل است» و دایره‌ی بزرگ خاکستری/سبز قرار دارد. یا آن موردی را انتخاب کنید که شخصاً برای شما بهتر کار می‌کند، چون مسدودسازی‌ها همه‌جا متفاوت‌اند. حالت‌های «COALESCING..» به‌عنوان آخرین چاره‌اند — این‌گونه Telegram شروع به کار می‌کند، اما ارسال/نمایش محتوای رسانه‌ای در چت‌ها مختل می‌شود.
 
-توصیه می‌کنم اگر از فایروالی مانند COMODO استفاده می‌کنید آن را خاموش کنید: برنامه را به جعبه‌شنی (sandbox) می‌اندازد و فایروال آن، اتصال‌های خروجی به پراکسی‌های MTProto را خراب می‌کند. یا برنامه را در یک ماشین مجازی اجرا کنید؛ آنجا پشته‌ی TCP کاملاً تغییر می‌کند و رفتار AutoConnector متفاوت خواهد بود.
+اگر فایروال یا محیط ایزوله در اتصال اختلال ایجاد می‌کند، گزارش‌های آن را بررسی کنید و به مستندات سازنده مراجعه کنید. آنتی‌ویروس و فایروال را فعال نگه دارید و هشدارهای امنیتی را پیش از اعتماد به فایل بررسی کنید. رفتار شبکه در ماشین مجازی نیز ممکن است متفاوت باشد.
 
 و همچنین به Telegram کمک کنید تا با دست بین پورت‌های 55001 و 55002 (در تنظیمات پراکسی) جابه‌جا شود، تا سریع‌تر به یک پراکسی کارآمد و نوشته‌ی «متصل شد» داخل Telegram برسید.
 
@@ -73,7 +73,7 @@ AutoConnector for Telegram — این برنامه خودش پراکسی‌ها�
 
 3. اگر هیچ‌چیز کار نکرد، VPN را موقتاً برای یک روز روشن کنید و در آن روز AutoConnector + Telegram را آزمایش کنید (Telegram را از طریق AutoConnector متصل کنید و پراکسی را روی پورت‌های 55001 و 55002 مشخص کنید). داخل برنامه گزینه‌ی «هنگام روشن‌بودن VPN -> به MTProto پراکسی کن» را تیک بزنید. ببینید، آیا AutoConnector شروع به کار کرد؟ اگر بله، نتیجه روشن است — AutoConnector با موفقیت پراکسی پیدا می‌کند و با موفقیت ترافیک Telegram را به آنجا منتقل می‌کند، اما اگر VPN را خاموش کنید، سامانه‌ی مسدودسازی در کشور شما همه‌ی اتصال‌های خروجی را بیش از حد سفت‌وسخت مسدود می‌کند. در این صورت باید نیم‌ساعت وقت صرف کنید تا با امتحان ابزارهای AutoConnector موردی را پیدا کنید که بتواند مسدودسازی را دور بزند. برنامه هنوز نمی‌تواند به‌طور خودکار همه‌ی گزینه‌ها را امتحان کند (فقط جست‌وجوی خودکار ترفندهای anti-DPI وجود دارد). پس از آزمایش، VPN را خاموش کنید و گزینه‌ی «هنگام روشن‌بودن VPN به MTProto پراکسی کن» را به حالت «مستقیم پراکسی کن» بازگردانید.
 
-4. جایگزین بند (۳). روی هاست Windows/Linux خود یک ماشین مجازی نصب کنید. داخل آن Telegram + AutoConnector را اجرا کنید. حتی بدون VPN عالی شروع به کار کرد؟ یعنی هاست شما اتصال‌هایتان را خراب می‌کند، نه سامانه‌ی مسدودسازی در کشورتان! دلایل: فایروال‌ها، آنتی‌ویروس‌ها، باقی‌مانده‌های VPN. اگر آنتی‌ویروس، AutoConnector را در جعبه‌شنی قرار می‌دهد، یا فایروال ترفندهای غیرعادی anti-DPI از سوی AutoConnector را مسدود می‌کند، باید AutoConnector را روی هاست با دور زدن (استثناهای) آنتی‌ویروس و فایروال فعال کنید. یا آن‌ها را به‌طور کلی برای مدتی خاموش کنید و رایانه را راه‌اندازی مجدد کنید. بله، هرچند مسخره به‌نظر برسد، رایانه را راه‌اندازی مجدد کنید، چون برنامه‌های VPN اغلب باگ دارند و ممکن است یک دستگاه TUN را روی هاست در حالت نیمه‌زنده باقی بگذارند. پس از راه‌اندازی مجدد VPN را اجرا نکنید، ابتدا AutoConnector را آزمایش کنید.
+4. اگر اتصال در ماشین مجازی متفاوت است، تنظیمات شبکه میزبان، آثار باقی‌مانده VPN و گزارش‌های فایروال را بررسی کنید. این تفاوت صرفاً یک سرنخ تشخیصی است، نه اثبات علت. ابزارهای امنیتی را فعال نگه دارید؛ رایانه را راه‌اندازی مجدد کنید و در صورت تداوم مشکل، اطلاعات تشخیصی غیرحساس را گزارش دهید.
 
   5. دور زدن مسدودسازی را امتحان کنید. دکمه‌ی فعال‌سازی را در تنظیمات یا روی صفحه‌ی اصلی پیدا کنید (دکمه‌ای سمت راست دایره‌ی بزرگ خاکستری/سبز را بگردید). باید حدود ۱۵ دقیقه وقت بگذارید. این‌ها از ۳ گروه تشکیل شده‌اند:
 	  - موتور پراکسی‌سازی. هر حالت Coalescing* را امتحان کنید. به احتمال زیاد فوراً کار می‌کند. اما در این حالت عکس‌ها/ویدئوها در Telegram بارگذاری نمی‌شوند (این باگ نیست، بلکه ویژگی/مصالحه است). سپس حالت‌های Split* را امتحان کنید؛ اگر کار کرد — عکس‌ها بارگذاری می‌شوند. یا آن را به «خاموش» بازگردانید.
@@ -97,7 +97,9 @@ AutoConnector for Telegram — این برنامه خودش پراکسی‌ها�
 
 ## 📥 دانلود
 
-همه‌ی بیلدها — در صفحه‌ی ریلیزها: **[GitHub Releases (latest)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)**
+**[دانلود اندروید v1.2.51-speed](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/download/v1.2.51-speed/AutoConnector-1.2.51-speed.apk)** · [توضیحات نسخه](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/tag/v1.2.51-speed)
+
+نسخه‌های منتشرشده فعلی شامل APK اندروید هستند؛ جدول زیر بسته‌های مستندشده برای سیستم‌عامل‌های مختلف را معرفی می‌کند و ممکن است همه فایل‌های دسکتاپ در بخش Releases فعلی موجود نباشند.
 
 | سیستم‌عامل | فایل | اجرا |
 |----|------|--------|
