@@ -1,6 +1,6 @@
 [ENGLISH](README.en.md) · [AMHARIC](README.am.md) · [ARABIC](README.ar.md) · [AZERBAIJANI](README.az.md) · [BENGALI](README.bn.md) · [BURMESE](README.my.md) · [CHINESE](README.zh.md) · [DARI](README.prs.md) · [FRENCH](README.fr.md) · [GERMAN](README.de.md) · [HAUSA](README.ha.md) · [HINDI](README.hi.md) · [INDONESIAN](README.id.md) · [ITALIAN](README.it.md) · [JAPANESE](README.ja.md) · [KAZAKH](README.kk.md) · [KOREAN](README.ko.md) · [MARATHI](README.mr.md) · [PASHTO](README.ps.md) · [PERSIAN](README.fa.md) · [POLISH](README.pl.md) · [PORTUGUESE](README.pt.md) · [PUNJABI](README.pa.md) · [RUSSIAN](README.ru.md) · [SPANISH](README.es.md) · [TAMIL](README.ta.md) · [TELUGU](README.te.md) · [THAI](README.th.md) · [TIGRINYA](README.ti.md) · [TURKISH](README.tr.md) · [UKRAINIAN](README.uk.md) · [URDU](README.ur.md) · [UZBEK](README.uz.md) · [VIETNAMESE](README.vi.md)
 
-**[Download (latest)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)**
+**[Android APK (latest CI build)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)** · **[GitHub Releases — Android & desktop](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases)**
 
 # AutoConnector for Telegram
 
@@ -169,3 +169,12 @@ hasn't been tampered with.
 ## 📄 License
 
 [MIT](LICENSE).
+
+## Related projects
+
+If this project is useful to you, consider starring it on GitHub, sharing it with someone who would benefit, or sending constructive feedback via [Issues](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/issues).
+
+- [QR-Clip](https://github.com/mohammadrezasmz2/QR-Clip) — Offline browser tool for transferring text to a phone via QR code.
+- [FolderLock-Android](https://github.com/mohammadrezasmz2/FolderLock-Android) — Android folder-locking utility; read its security and backup notes before use.
+
+[Browse all projects](https://github.com/mohammadrezasmz2?tab=repositories)
