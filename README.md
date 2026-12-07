@@ -1,8 +1,10 @@
 [ENGLISH](README.en.md) · [AMHARIC](README.am.md) · [ARABIC](README.ar.md) · [AZERBAIJANI](README.az.md) · [BENGALI](README.bn.md) · [BURMESE](README.my.md) · [CHINESE](README.zh.md) · [DARI](README.prs.md) · [FRENCH](README.fr.md) · [GERMAN](README.de.md) · [HAUSA](README.ha.md) · [HINDI](README.hi.md) · [INDONESIAN](README.id.md) · [ITALIAN](README.it.md) · [JAPANESE](README.ja.md) · [KAZAKH](README.kk.md) · [KOREAN](README.ko.md) · [MARATHI](README.mr.md) · [PASHTO](README.ps.md) · [PERSIAN](README.fa.md) · [POLISH](README.pl.md) · [PORTUGUESE](README.pt.md) · [PUNJABI](README.pa.md) · [RUSSIAN](README.ru.md) · [SPANISH](README.es.md) · [TAMIL](README.ta.md) · [TELUGU](README.te.md) · [THAI](README.th.md) · [TIGRINYA](README.ti.md) · [TURKISH](README.tr.md) · [UKRAINIAN](README.uk.md) · [URDU](README.ur.md) · [UZBEK](README.uz.md) · [VIETNAMESE](README.vi.md)
 
+[![Download AutoConnector for Telegram Android APK](https://img.shields.io/badge/Download-Latest%20Android%20release-2ea44f?style=for-the-badge&logo=android&logoColor=white)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/latest)
+
 **[Android APK (latest CI build)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)** · **[Published releases](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases)**
 
-# AutoConnector for Telegram
+# AutoConnector for Telegram — Automatic MTProto Proxy Finder & Local Relay
 
 AutoConnector for Telegram — the app finds MTProto proxies on the internet by itself, checks that they are alive, and brings up a local relay through which Telegram keeps working reliably even where it is blocked. The user doesn't have to hunt for working proxies by hand — AutoConnector for Telegram continuously picks the fastest live ones and tests them specifically from your computer/phone.
 
@@ -99,7 +101,7 @@ Also, help Telegram switch between ports 55001 and 55002 by hand (in the proxy s
 
 ## 📥 Download
 
-**[Download Android v1.2.51-speed (published APK)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/download/v1.2.51-speed/AutoConnector-1.2.51-speed.apk)** · [Release notes](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/tag/v1.2.51-speed) · [Latest CI APK](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)
+**[Download Android v1.2.56-speed (published APK)](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/download/v1.2.56-speed/AutoConnector-1.2.56-speed.apk)** · [Release notes](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases/tag/v1.2.56-speed) · [Latest CI APK](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/raw/ci-apk/AutoConnector-latest.apk)
 
 The published releases currently contain Android APKs. The table below describes the platform packages documented by the project; desktop installers may not be available in the current release list. Check [Releases](https://github.com/mohammadrezasmz2/AutoConnector_for_Telegram/releases) before downloading.
 
