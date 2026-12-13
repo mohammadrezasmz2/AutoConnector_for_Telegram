@@ -73,14 +73,16 @@ jobs:
       - name: Restore MTProto history
         uses: actions/cache/restore@v4
         with:
-          path: .cache/proxy-health.json
+          path: |
+            .cache/proxy-health.json
+            .cache/iran-check.json
           key: proxy-health-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             proxy-health-
 
       - name: Collect, check and rank proxies
         run: |
-          python3 web/build_site.py --out site --top 600 --history .cache/proxy-health.json --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          python3 web/build_site.py --out site --top 600 --history .cache/proxy-health.json --iran-cache .cache/iran-check.json --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
 
       - name: Validate published MTProto scores
         run: |
@@ -93,14 +95,17 @@ jobs:
               assert p['ok'] >= 1 and p['tries'] >= p['ok'], 'invalid handshake counters'
               assert p['ms'] >= 0 and math.isfinite(p['score']), 'invalid proxy score'
               assert 0 <= p['stability'] <= 100, 'invalid reliability value'
-          assert all(a['score'] <= b['score'] for a,b in zip(items,items[1:])), 'catalog is not ranked'
+          g = lambda p: 0 if p.get('ir') is True else 2 if p.get('ir') is False else 1
+          assert all((g(a), a['score']) <= (g(b), b['score']) for a,b in zip(items,items[1:])), 'catalog is not ranked'
           print('Verified ranked MTProto catalog:', len(items), 'proxies')
           PY
 
       - name: Save MTProto history for next scan
         uses: actions/cache/save@v4
         with:
-          path: .cache/proxy-health.json
+          path: |
+            .cache/proxy-health.json
+            .cache/iran-check.json
           key: proxy-health-${{ github.run_id }}-${{ github.run_attempt }}
 
       - uses: actions/configure-pages@v5

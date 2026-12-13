@@ -277,7 +277,7 @@ def load_history(path):
         return {}
 
 
-def build(proxies, results, rounds, top, history=None):
+def build(proxies, results, rounds, top, history=None, ir=None):
     """Rank using verified MTProto latency, repeatability and recent history.
 
     Measurements come from the build runner's network (NOT the visitor's).
@@ -339,7 +339,13 @@ def build(proxies, results, rounds, top, history=None):
                             for r in v.get("runs", []) if isinstance(r, dict))}
     history.clear()
     history.update(history_copy)
-    live.sort(key=lambda p: (p["score"], -p["stability"], p["ms"]))
+    ir = ir or {}
+    for p in live:                       # reachable from an Iranian node first, known-unreachable last
+        p["ir"] = ir.get(f"{p['host']}:{p['port']}")
+        if p["ir"] is None:
+            del p["ir"]
+    irg = lambda p: 0 if p.get("ir") is True else 2 if p.get("ir") is False else 1
+    live.sort(key=lambda p: (irg(p), p["score"], -p["stability"], p["ms"]))
     # Diversify host:port combinations to avoid one overloaded operator
     # dominating the initial visible choices.
     per_ep, per_op, ranked = {}, {}, []
@@ -366,6 +372,68 @@ def operator(host):
     return ".".join(a[-n:])
 
 
+# ---- optional TCP check from Iranian vantage points (check-host.net) --------
+CHECK_HOST = "https://check-host.net"
+
+
+def _ch(path):
+    req = urllib.request.Request(CHECK_HOST + path, headers={
+        "Accept": "application/json", "User-Agent": "autoconnector-proxy-site"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.load(r)
+
+
+def iran_check(hostports, cache_path, limit=50, ttl=3 * 3600, workers=4):
+    """TCP-connect each host:port from Iranian check-host nodes. Returns {hostport: True|False}.
+
+    Results are cached for `ttl`; at most `limit` new checks per run, and the
+    whole step stops at the first HTTP error (rate limit) so it can never hurt the build.
+    """
+    now, cache = time.time(), {}
+    try:
+        cache = json.loads(Path(cache_path).read_text())
+    except Exception:
+        pass
+    cache = {k: v for k, v in cache.items() if now - v.get("t", 0) < ttl}
+    todo = [h for h in hostports if h not in cache][:limit]
+    stop = []
+    try:
+        nodes = [n for n in _ch("/nodes/hosts").get("nodes", {}) if n.startswith("ir")][:3]
+    except Exception as e:
+        print(f"iran check unavailable: {e}", file=sys.stderr)
+        nodes = []
+    if nodes and todo:
+        def one(hp):
+            if stop:
+                return
+            try:
+                q = urllib.parse.urlencode([("host", hp)] + [("node", n) for n in nodes])
+                rid = _ch("/check-tcp?" + q)["request_id"]
+                res = {}
+                for _ in range(6):
+                    time.sleep(2.5)
+                    res = _ch("/check-result/" + rid)
+                    if res and all(v is not None for v in res.values()):
+                        break
+                if not res or any(v is None for v in res.values()):
+                    return                              # unfinished: don't guess
+                ok = any(isinstance(v, list) and v and isinstance(v[0], dict) and "time" in v[0]
+                         for v in res.values())
+                cache[hp] = {"ok": ok, "t": now}
+            except Exception as e:
+                stop.append(str(e))
+        with ThreadPoolExecutor(workers) as ex:
+            list(ex.map(one, todo))
+        if stop:
+            print(f"iran check stopped early: {stop[0]}", file=sys.stderr)
+    try:
+        Path(cache_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(cache_path).write_text(json.dumps(cache))
+    except Exception:
+        pass
+    return {k: v["ok"] for k, v in cache.items()}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="site", help="output folder")
@@ -375,6 +443,7 @@ def main():
     ap.add_argument("--timeout", type=float, default=6.0)
     ap.add_argument("--concurrency", type=int, default=300)
     ap.add_argument("--input", help="read proxies from a local file instead of the sources (testing)")
+    ap.add_argument("--iran-cache", type=Path, help="enable TCP checks from Iranian nodes (check-host.net), cached here")
     ap.add_argument("--history", type=Path, help="optional rolling MTProto measurement cache")
     ap.add_argument("--prev", help="URL or folder of the previously published site; proxies not in it are tagged new")
     ap.add_argument("--recheck", action="store_true",
@@ -419,7 +488,15 @@ def main():
     print(f"handshake-checking {len(proxies)} proxies…", file=sys.stderr)
     results = asyncio.run(check_all(proxies, 2 if a.recheck else a.rounds, a.timeout, a.concurrency))
     history = load_history(a.history)
-    ranked, live = build(proxies, results, a.rounds, a.top, history)
+    ir = {}
+    if a.iran_cache:
+        import copy
+        _, first = build(proxies, results, a.rounds, a.top, copy.deepcopy(history))
+        hps = list(dict.fromkeys(f"{p['host']}:{p['port']}" for p in first))[:300]
+        ir = iran_check(hps, a.iran_cache)
+        print(f"iran check: {sum(1 for v in ir.values() if v)} reachable, "
+              f"{sum(1 for v in ir.values() if not v)} unreachable, {len(ir)} known", file=sys.stderr)
+    ranked, live = build(proxies, results, a.rounds, a.top, history, ir)
     if prev:
         for p in ranked:
             p["new"] = (p["host"], p["port"], p["secret"]) not in prev
@@ -431,7 +508,7 @@ def main():
     meta = {"updated": int(time.time()), "collected": collected,
             "checked": len(proxies), "live": len(live),
             "removed": removed, "sources": src_stats,
-            "mode": "recheck" if a.recheck else "full", "proxies": ranked}
+            "mode": "recheck" if a.recheck else "full", "iran_known": len(ir), "proxies": ranked}
     (out / "proxies.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
     (out / "proxies.txt").write_text("\n".join(p["tg"] for p in live) + "\n")
     if a.history:
