@@ -195,7 +195,7 @@
     <div style="height:10px;border:1px solid var(--line2);border-radius:5px;margin:8px 0;overflow:hidden"><i id="srchBar" style="display:block;height:100%;width:0;background:var(--ok,#39ff88);transition:width .25s"></i></div>
     <div id="srchS" class="note"></div>
     <div class="row">
-      <a class="btn primary" id="srchGo" href="#" hidden></a>
+      <a class="btn primary" id="srchGo" href="#" hidden style="background:#39ff88;color:#000;border-color:#39ff88;font-weight:800;text-shadow:none"></a>
       <button id="srchSeq" hidden></button>
       <button id="srchStop"></button>
     </div>
@@ -705,14 +705,11 @@
   $("#fbNo").onclick = () => {
     if (!pending) return;
     markFail(pending, "bottom bar");
-    const i = pendingList.findIndex(p => pid(p) === pid(pending));
-    const gf = groupFails();
-    const rest = pendingList.slice(i + 1).filter(p => !activeFail(p));
-    const next = rest.find(p => !gf[grp(p)]) || rest[0];
-    render(); diagnose();
-    if (next) { tried(next, pendingList); location.href = next.tg; }
-    else { closeBar(); log("warn", "no more untried proxies in this view"); }
+    closeBar(); render(); diagnose();
+    startSearch();                       // next suggestion = a proxy that answers from THIS network, never an untested one
+    $("#srch").scrollIntoView({ behavior: "smooth", block: "center" });
   };
+
   $("#fbX").onclick = closeBar;
 
   // ======================================================== live monitor ==
@@ -935,14 +932,17 @@
   };
 
   // ========================================= search until a good proxy ==
-  let srchRun = 0;
+  let srchRun = 0; const probedAt = {}, MINMS = 60000;
   const srchPct = (d, n) => Math.round(100 * d / Math.max(n, 1));
   async function startSearch() {
     const run = ++srchRun, box = $("#srch");
     box.hidden = false; $("#srchGo").hidden = true; $("#srchSeq").hidden = true; $("#srchStop").hidden = false;
-    const cnt = {}, pool = [];
+    const cnt = {}, pool = [], nowT = Date.now();
+    const skipId = pending ? pid(pending) : null;
     for (const p of view()) {
-      if (activeFail(p) || BAD.has(p.port) || pool.some(q => key(q) === key(p))) continue;
+      const lp = probedAt[key(p)];
+      if (activeFail(p) || pid(p) === skipId || BAD.has(p.port) || pool.some(q => key(q) === key(p))) continue;
+      if (lp && !lp.ok && nowT - lp.t < 5 * MINMS) continue;       // answered nothing a moment ago
       const g = grp(p); if ((cnt[g] = (cnt[g] || 0) + 1) > 3) continue;
       pool.push(p); if (pool.length >= 250) break;
     }
@@ -958,7 +958,7 @@
       while (i < pool.length && run === srchRun && !found) {
         const p = pool[i++], r = await probeUrl(proxyUrl(p), 3000);
         if (run !== srchRun) return;
-        done++; dev[key(p)] = r.state === "reply" ? r.ms : -1;
+        done++; dev[key(p)] = r.state === "reply" ? r.ms : -1; probedAt[key(p)] = { ok: r.state === "reply", t: Date.now() };
         if (r.state === "reset") resets++;
         if (r.state === "reply" && !found) {
           found = p; const go = $("#srchGo");
@@ -966,7 +966,6 @@
           const b = document.createElement("bdi"); b.textContent = key(p); go.append(b);
           go.href = p.tg; go.onclick = () => { tried(p, view()); }; go.hidden = false;
         }
-        if (!found && done === 40 && resets >= 38) { $("#srchS").textContent = t("srchBlind"); $("#srchSeq").hidden = false; }
         upd();
       }
     };
