@@ -80,7 +80,7 @@ jobs:
 
       - name: Collect, check and rank proxies
         run: |
-          python3 web/build_site.py --out site --top 300 --history .cache/proxy-health.json
+          python3 web/build_site.py --out site --top 600 --history .cache/proxy-health.json --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
 
       - name: Validate published MTProto scores
         run: |

@@ -89,18 +89,49 @@ def parse(text):
     return out
 
 
+RE_STAMP = re.compile(r"(?:latest|last)\s+update[d]?\s*:?\s*(\d{4}-\d{2}-\d{2})", re.I)
+MAX_SOURCE_AGE_DAYS = 7
+
+
+def stale_days(text):
+    """Days since the source says it was last updated (None if it doesn't say)."""
+    m = RE_STAMP.search(text[:2000])
+    if not m:
+        return None
+    try:
+        import datetime
+        return (datetime.date.today() - datetime.date.fromisoformat(m.group(1))).days
+    except ValueError:
+        return None
+
+
 def collect(sources):
-    seen, proxies = set(), []
+    """Returns (proxies, stats). Sources that are down, empty or abandoned
+    (their own header says last update > 7 days ago) are skipped and counted."""
+    seen, proxies, dead = set(), [], []
     with ThreadPoolExecutor(max_workers=16) as ex:
         for url, text in zip(sources, ex.map(fetch, sources)):
+            if not text:
+                dead.append(url)
+                continue
+            age = stale_days(text)
+            if age is not None and age > MAX_SOURCE_AGE_DAYS:
+                print(f"  STALE {url}: last updated {age} days ago — ignored", file=sys.stderr)
+                dead.append(url)
+                continue
             n0 = len(proxies)
             for p in parse(text):
                 if p not in seen:
                     seen.add(p)
                     proxies.append(p)
-            if text:
-                print(f"  {url}: +{len(proxies) - n0}", file=sys.stderr)
-    return proxies
+            print(f"  {url}: +{len(proxies) - n0}", file=sys.stderr)
+            if len(proxies) == n0:
+                dead.append(url)
+    stats = {"total": len(sources), "ok": len(sources) - len(dead)}
+    print(f"sources: {stats['ok']}/{stats['total']} usable; dead/stale/empty: {len(dead)}", file=sys.stderr)
+    for u in dead:
+        print(f"  DEAD {u}", file=sys.stderr)
+    return proxies, stats
 
 
 # ----------------------------------------------------------------- safety --
@@ -311,56 +342,96 @@ def build(proxies, results, rounds, top, history=None):
     live.sort(key=lambda p: (p["score"], -p["stability"], p["ms"]))
     # Diversify host:port combinations to avoid one overloaded operator
     # dominating the initial visible choices.
-    per_ep, ranked = {}, []
+    per_ep, per_op, ranked = {}, {}, []
     for p in live:
-        k = (p["host"], p["port"])
+        k, o = (p["host"], p["port"]), operator(p["host"])
+        if per_ep.get(k, 0) >= 2 or per_op.get(o, 0) >= MAX_PER_OPERATOR:
+            continue
         per_ep[k] = per_ep.get(k, 0) + 1
-        if per_ep[k] <= 2:
-            ranked.append(p)
+        per_op[o] = per_op.get(o, 0) + 1
+        p["op"] = o
+        ranked.append(p)
     return ranked[:top], live
 
+
+MAX_PER_OPERATOR = 6
+
+
+def operator(host):
+    """Same owner heuristic the page uses: the /24 for IPs, else the registrable domain."""
+    if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", host):
+        return ".".join(host.split(".")[:3]) + ".0/24"
+    a = host.split(".")
+    n = 3 if len(a) >= 3 and len(a[-1]) == 2 and a[-2] in ("co", "com", "org", "net", "ac", "gov", "edu") else 2
+    return ".".join(a[-n:])
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="site", help="output folder")
     ap.add_argument("--sources", default=str(HERE / "sources.txt"))
-    ap.add_argument("--top", type=int, default=300, help="proxies shown on the page")
+    ap.add_argument("--top", type=int, default=600, help="proxies shown on the page")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--timeout", type=float, default=6.0)
     ap.add_argument("--concurrency", type=int, default=300)
     ap.add_argument("--input", help="read proxies from a local file instead of the sources (testing)")
     ap.add_argument("--history", type=Path, help="optional rolling MTProto measurement cache")
+    ap.add_argument("--prev", help="URL or folder of the previously published site; proxies not in it are tagged new")
+    ap.add_argument("--recheck", action="store_true",
+                    help="fast mode for frequent runs: re-check the proxies already in <out>/proxies.txt "
+                         "(no collecting, no safety re-filter), keep the rest of the metadata")
     a = ap.parse_args()
 
-    if a.input:
+    out = Path(a.out)
+    old_meta, src_stats = {}, None
+    if a.recheck:
+        try:
+            old_meta = json.loads((out / "proxies.json").read_text())
+            proxies = list(dict.fromkeys(parse((out / "proxies.txt").read_text())))
+            src_stats = old_meta.get("sources")
+        except Exception as e:
+            sys.exit(f"--recheck needs an earlier full run in {out}: {e}")
+    elif a.input:
         proxies = list(dict.fromkeys(parse(Path(a.input).read_text("utf-8", "ignore"))))
     else:
         srcs = [l.strip() for l in Path(a.sources).read_text().splitlines()
                 if l.strip() and not l.lstrip().startswith("#")]
         print(f"fetching {len(srcs)} sources…", file=sys.stderr)
-        proxies = collect(srcs)
-    collected = len(proxies)
-    print(f"collected {collected} unique proxies", file=sys.stderr)
+        proxies, src_stats = collect(srcs)
+    collected = old_meta.get("collected", len(proxies)) if a.recheck else len(proxies)
+    print(f"{'re-checking' if a.recheck else 'collected'} {len(proxies)} unique proxies", file=sys.stderr)
     if len(proxies) < 5:
-        sys.exit("too few proxies collected — keeping the previous page")
+        sys.exit("too few proxies — keeping the previous page")
 
-    proxies, removed = safety_filter(proxies)
+    if a.recheck:
+        removed = old_meta.get("removed")       # already filtered by the last full run
+    else:
+        proxies, removed = safety_filter(proxies)
     if len(proxies) < 5:
         sys.exit("too few proxies left after the safety filter — keeping the previous page")
+
+    prev = set()
+    if a.prev:
+        src = a.prev.rstrip("/") + "/proxies.txt"
+        text = fetch(src) if src.startswith("http") else (Path(src).read_text() if Path(src).exists() else "")
+        prev = set(parse(text))
+        print(f"previous list: {len(prev)} proxies", file=sys.stderr)
     print(f"handshake-checking {len(proxies)} proxies…", file=sys.stderr)
-    results = asyncio.run(check_all(proxies, a.rounds, a.timeout, a.concurrency))
+    results = asyncio.run(check_all(proxies, 2 if a.recheck else a.rounds, a.timeout, a.concurrency))
     history = load_history(a.history)
     ranked, live = build(proxies, results, a.rounds, a.top, history)
+    if prev:
+        for p in ranked:
+            p["new"] = (p["host"], p["port"], p["secret"]) not in prev
     print(f"live: {len(live)}  on page: {len(ranked)}", file=sys.stderr)
     if not ranked:
         sys.exit("no live proxies — keeping the previous page")
 
-    out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     meta = {"updated": int(time.time()), "collected": collected,
             "checked": len(proxies), "live": len(live),
-            "removed": removed, "proxies": ranked}
+            "removed": removed, "sources": src_stats,
+            "mode": "recheck" if a.recheck else "full", "proxies": ranked}
     (out / "proxies.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
     (out / "proxies.txt").write_text("\n".join(p["tg"] for p in live) + "\n")
     if a.history:
